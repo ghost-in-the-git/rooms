@@ -1,0 +1,6 @@
+{
+  "username": "example",
+  "password_hash": "this-is-a-placeholder-replace-with-real-hash",
+  "salt": "generate-with-register-script",
+  "created": "auto"
+}

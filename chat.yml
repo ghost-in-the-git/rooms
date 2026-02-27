@@ -1,0 +1,45 @@
+name: Chat Message Handler
+
+on:
+  repository_dispatch:
+    types: [chat_message]
+
+permissions:
+  contents: write
+
+jobs:
+  append-message:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Append message
+        run: |
+          # Extract message from dispatch payload
+          USER="${{ github.event.client_payload.user }}"
+          TEXT="${{ github.event.client_payload.text }}"
+          TIME="${{ github.event.client_payload.time }}"
+
+          # Sanitize inputs (basic)
+          USER=$(echo "$USER" | tr -cd 'a-zA-Z0-9_-')
+          TEXT=$(echo "$TEXT" | head -c 500)
+
+          # Create messages.json if it doesn't exist
+          if [ ! -f messages.json ]; then
+            echo '{"messages":[]}' > messages.json
+          fi
+
+          # Append message using jq
+          jq --arg user "$USER" --arg text "$TEXT" --arg time "$TIME" \
+            '.messages += [{"user": $user, "text": $text, "time": $time}] | .messages = .messages[-500:]' \
+            messages.json > tmp.json && mv tmp.json messages.json
+
+      - name: Commit
+        run: |
+          git config user.name "git-chat-bot"
+          git config user.email "bot@git-chat.local"
+          git add messages.json
+          git diff --cached --quiet || git commit -m "chat: ${{ github.event.client_payload.user }}"
+          git push

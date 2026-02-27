@@ -1,0 +1,8 @@
+{
+  "messages": [
+    {
+      "type": "system",
+      "text": "welcome to git-chat — a chatroom that lives in a github repo"
+    }
+  ]
+}
